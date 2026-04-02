@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Deepfake Detection</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        nav {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        nav h2 {
+            color: white;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .user-info {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .logout-btn {
+            background: rgba(231, 76, 60, 0.9);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 14px;
+            backdrop-filter: blur(10px);
+        }
+
+        .logout-btn:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(192, 57, 43, 0.3);
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            animation: slideIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .container h1 {
+            color: #2d3748;
+            margin-bottom: 40px;
+            text-align: center;
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .form-group {
+            margin-bottom: 30px;
+        }
+
+        .upload-area {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 200px;
+            padding: 30px;
+            border: 2px dashed rgba(102, 126, 234, 0.3);
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+
+        .upload-area:hover {
+            border-color: rgba(102, 126, 234, 0.6);
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.15);
+        }
+
+        .upload-area.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .upload-text h3 {
+            color: #2d3748;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .upload-text p {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+            letter-spacing: 0.5px;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 32px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(-1px);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .file-name {
+            color: #667eea;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <h2>🔍 Deepfake Detector</h2>
+        <div class="nav-right">
+            <span class="user-info">Welcome, {{ username }}</span>
+            <a href="/logout" class="logout-btn">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>🔍 Deepfake Detection</h1>
+
+        <form action="/predict" method="post" enctype="multipart/form-data" id="uploadForm">
+            <div class="form-group">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📤</div>
+                    <div class="upload-text">
+                        <h3>Upload Image</h3>
+                        <p>Drag and drop your image here or click to select</p>
+                    </div>
+                    <input type="file" name="image" id="fileInput" accept="image/*" required>
+                    <div class="file-name" id="fileName"></div>
+                </div>
+            </div>
+            <button type="submit">Analyze Image</button>
+        </form>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const fileName = document.getElementById('fileName');
+        const uploadForm = document.getElementById('uploadForm');
+
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('active');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('active');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('active');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                updateFileName(files[0].name);
+            }
+        });
+
+        // Click to select
+        uploadArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                updateFileName(e.target.files[0].name);
+            }
+        });
+
+        function updateFileName(name) {
+            fileName.textContent = '✓ ' + name;
+            fileName.style.color = '#28a745';
+        }
+    </script>
+</body>
+</html>
+
+    <script id="vertex-shader" type="x-shader/x-vertex">attribute vec2 a_position; void main(){ gl_Position=vec4(a_position,0.0,1.0);} </script>
+    <script id="fragment-shader" type="x-shader/x-fragment">#ifdef GL_ES precision highp float; #endif uniform vec2 u_resolution; uniform vec2 u_mouse; uniform float u_time; vec3 palette_fire(float t,float factor){ vec3 a=vec3(0.1,0.2,0.5); vec3 b=vec3(0.3,0.5,0.7); vec3 c=vec3(0.8,1.0,1.2); vec3 d=vec3(0.2,0.4,0.6); a += 0.15 * sin(vec3(0.3,0.1,0.2)*factor); b += 0.25 * cos(vec3(0.1,0.4,0.2)*factor); return a + b * cos(6.28318*(c*t+d)); } void main(){ vec2 st=(gl_FragCoord.xy/u_resolution.xy)*2.0-1.0; st.x*=u_resolution.x/u_resolution.y; vec3 color=vec3(0.0); vec2 mouse_st=vec2(u_mouse.x,u_resolution.y-u_mouse.y)/u_resolution.xy; mouse_st=(mouse_st*2.0-1.0)*vec2(1.0,-1.0); mouse_st.x*=u_resolution.x/u_resolution.y; vec2 mouse_vec=st-mouse_st; float mouse_dist=length(mouse_vec); float mouse_push=smoothstep(0.7,0.0,mouse_dist)*0.5; if(u_mouse.x>0.0){ st += normalize(mouse_vec)*mouse_push; } float R_global=length(st); float angle_global=atan(st.y,st.x); float twist=0.8*sin(R_global*2.0-u_time*0.6); st*=mat2(cos(twist),sin(twist),-sin(twist),cos(twist)); for(float i=1.0;i<6.0;i++){ vec2 st0=st; float sgn=1.0-2.0*mod(i,2.0); float t=u_time*0.03-float(i)*0.5; st0*=mat2(cos(t),sin(t),-sin(t),cos(t)); float R=length(st0); float d=R*i; float angle=atan(st0.y,st0.x); float num_arms=6.0+2.0*sin(u_time*0.15+i*0.5); float angle_warped=angle*num_arms; float dist_warp_factor=1.0+0.4*sin(angle*8.0+u_time*0.7-i); float d_warped=d*dist_warp_factor; vec3 pal=palette_fire(-exp((length(d_warped)*-0.9)),abs(d_warped)*0.4); float radial=exp(-R); radial *= smoothstep(1.2,0.5,R); pal*=radial; float phase=-(d_warped+sgn*angle_warped)+u_time*0.4; float v=sin(phase); v=max(abs(v),0.01); float w=pow(0.02/v,0.8); color += pal*w; } gl_FragColor=vec4(color,1.0); }</script>
+    <script>
+        const canvas = document.getElementById('glcanvas');
+        let gl = canvas.getContext('webgl');
+        if(!gl){ gl = canvas.getContext('experimental-webgl'); }
+        if(!gl){ alert('Your browser does not support WebGL'); }
+        function getShaderSource(id){ return document.getElementById(id).textContent; }
+        const vs = createShader(gl, gl.VERTEX_SHADER, getShaderSource('vertex-shader'));
+        const fs = createShader(gl, gl.FRAGMENT_SHADER, getShaderSource('fragment-shader'));
+        const program = createProgram(gl, vs, fs);
+        const positionBuffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
+        const positionLocation = gl.getAttribLocation(program, 'a_position'); gl.enableVertexAttribArray(positionLocation); gl.vertexAttribPointer(positionLocation,2,gl.FLOAT,false,0,0);
+        gl.useProgram(program);
+        const resolutionLocation = gl.getUniformLocation(program, 'u_resolution');
+        const timeLocation = gl.getUniformLocation(program, 'u_time');
+        const mouseLocation = gl.getUniformLocation(program, 'u_mouse');
+        let mouseX=-1, mouseY=-1; let devicePixelRatio = Math.min(window.devicePixelRatio||1,2);
+        window.addEventListener('mousemove', (e)=>{ mouseX=e.clientX; mouseY=e.clientY; });
+
+        function render(time){
+            gl.uniform2f(resolutionLocation, canvas.width, canvas.height);
+            gl.uniform1f(timeLocation, time * 0.001);
+            gl.uniform2f(mouseLocation, mouseX * devicePixelRatio, mouseY * devicePixelRatio);
+            gl.clearColor(0,0,0,1); gl.clear(gl.COLOR_BUFFER_BIT);
+            gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+            requestAnimationFrame(render);
+        }
+
+        function resize(){
+            devicePixelRatio = Math.min(window.devicePixelRatio||1,2);
+            canvas.width = Math.floor(window.innerWidth * devicePixelRatio);
+            canvas.height = Math.floor(window.innerHeight * devicePixelRatio);
+            gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);
+            canvas.style.width = window.innerWidth + 'px';
+            canvas.style.height = window.innerHeight + 'px';
+        }
+
+        function createShader(gl,type,source){ const shader=gl.createShader(type); gl.shaderSource(shader,source); gl.compileShader(shader); if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){ console.error('Shader compile:', gl.getShaderInfoLog(shader)); gl.deleteShader(shader); return null; } return shader; }
+        function createProgram(gl,vs,fs){ const program=gl.createProgram(); gl.attachShader(program,vs); gl.attachShader(program,fs); gl.linkProgram(program); if(!gl.getProgramParameter(program,gl.LINK_STATUS)){ console.error('Program link:', gl.getProgramInfoLog(program)); return null; } return program; }
+
+        resize(); window.addEventListener('resize', resize); requestAnimationFrame(render);
+    </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "test@example.com": {
+    "username": "Test User",
+    "password": "scrypt:32768:8:1$eOTNMsqpMdhuHxKR$605267b4983ac6b310e1117c6244628181710655d15dbd413a3cad430f5a8136beda978f9f2b2e327d9f26ae260d15791d97b2400b99eec500e220fb7f1d4baa"
+  },
+  "darshini@gmail.com": {
+    "username": "darshinni",
+    "password": "scrypt:32768:8:1$S9gkAjrqeaL3mFOI$6bae53a8fcf433b3232bc9519860f4ff0188ef0b451d8e0972fa8031fc75c2f60193122a563d829391ec7e2ef41489a3daf63de8cf7fc0109697ae7416f95609"
+  },
+  "stefinnirmal@gmail.com": {
+    "username": "stefin",
+    "password": "scrypt:32768:8:1$l0930A25E2U7BYtC$d906a1a586247f536a1486d7bcf3a7021be79ad8fd8e2efa8d6848c411a80de4d49c785180bfc4ad8c5ca82db51096418b38aa9126973999f1b8e7c0ac85aba1"
+  },
+  "sandorishal28@gmail.com": {
+    "username": "sandorishal",
+    "password": "scrypt:32768:8:1$1dCB6BlNzu8tVzJF$17794e987813f69a00535394c6cdf97841756297ddf88af20723e706b93f178d1198e10026462bbd2303515e0fe14adea6411a31b60111a9a4c144198ca5b996"
+  }
+}

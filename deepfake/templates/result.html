@@ -1,0 +1,381 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Detection Result</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        nav {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        nav h2 {
+            color: white;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .user-info {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .logout-btn {
+            background: rgba(231, 76, 60, 0.9);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 14px;
+            backdrop-filter: blur(10px);
+        }
+
+        .logout-btn:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(192, 57, 43, 0.3);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            animation: slideIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.02);
+            }
+        }
+
+        .error-container {
+            background: linear-gradient(135deg, rgba(248, 215, 218, 0.9) 0%, rgba(245, 198, 203, 0.9) 100%);
+            border: 2px solid #f5c6cb;
+            color: #721c24;
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 24px rgba(114, 28, 36, 0.15);
+            animation: shake 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .error-container h1 {
+            color: #721c24;
+            margin-bottom: 12px;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .error-container p {
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .error-container pre {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            overflow-x: auto;
+            font-size: 12px;
+            margin-top: 10px;
+            border-left: 4px solid #721c24;
+            font-family: 'Monaco', 'Courier New', monospace;
+            color: #333;
+        }
+
+        .result-container {
+            text-align: center;
+        }
+
+        .result-container h1 {
+            font-size: 36px;
+            margin-bottom: 15px;
+            color: #2d3748;
+            font-weight: 700;
+        }
+
+        .result-text {
+            font-size: 18px;
+            font-weight: 600;
+            padding: 20px 24px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            animation: slideIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .explanation-box {
+            background: rgba(243, 244, 246, 0.94);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            border-radius: 12px;
+            padding: 16px 18px;
+            margin-bottom: 24px;
+            box-shadow: 0 6px 18px rgba(71, 85, 105, 0.12);
+        }
+
+        .explanation-box h2 {
+            margin: 0 0 8px;
+            color: #2d3748;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .explanation-box p {
+            margin: 0;
+            color: #4a5568;
+            line-height: 1.45;
+            font-size: 14px;
+        }
+
+        .result-text.fake {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            color: #721c24;
+            border-left: 6px solid #e74c3c;
+        }
+
+        .result-text.real {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+            border-left: 6px solid #28a745;
+        }
+
+        .confidence-section {
+            margin-bottom: 30px;
+        }
+
+        .confidence {
+            font-size: 16px;
+            margin-bottom: 15px;
+            color: #4a5568;
+            font-weight: 600;
+        }
+
+        .confidence-value {
+            font-size: 28px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        .confidence-bar {
+            width: 100%;
+            height: 36px;
+            background: linear-gradient(90deg, #e0e0e0 0%, #f0f0f0 100%);
+            border-radius: 18px;
+            overflow: hidden;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            position: relative;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 14px;
+            border-radius: 18px;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+            animation: expandWidth 1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes expandWidth {
+            from {
+                width: 0 !important;
+            }
+        }
+
+        .result-image {
+            margin-bottom: 30px;
+            text-align: center;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.15);
+        }
+
+        .result-image img {
+            width: 100%;
+            height: auto;
+            min-height: 350px;
+            object-fit: contain;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+            animation: slideIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        a, button {
+            flex: 1;
+            min-width: 150px;
+            padding: 14px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+            letter-spacing: 0.5px;
+        }
+
+        a:hover, button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 32px rgba(102, 126, 234, 0.4);
+        }
+
+        a:active, button:active {
+            transform: translateY(-1px);
+        }
+
+        .secondary-btn {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .secondary-btn:hover {
+            background: rgba(102, 126, 234, 0.2);
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <h2>🔍 Deepfake Detector</h2>
+        <div class="nav-right">
+            <span class="user-info">Welcome, {{ username }}</span>
+            <a href="/logout" class="logout-btn">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% if error_message %}
+            <div class="error-container">
+                <h1>⚠️ Error Occurred</h1>
+                <p>{{ error_message }}</p>
+                {% if traceback %}
+                    <pre>{{ traceback }}</pre>
+                {% endif %}
+            </div>
+        {% else %}
+            <div class="result-container">
+                <h1>Detection Result</h1>
+
+                <div class="result-image">
+                    <img src="{{ url_for('static', filename='uploads/' + image_filename) }}" alt="Uploaded image">
+                </div>
+
+                <div class="result-text {% if result == 'Fake' %}fake{% elif result == 'Real' %}real{% else %}unknown{% endif %}">
+                    {% if result == 'Fake' %}
+                        🚨 DEEPFAKE DETECTED
+                    {% elif result == 'Real' %}
+                        ✅ AUTHENTIC IMAGE
+                    {% else %}
+                        ⚠️ UNKNOWN RESULT
+                    {% endif %}
+                </div>
+
+                <div class="explanation-box">
+                    <h2>Why?</h2>
+                    <p>{{ explanation }}</p>
+                </div>
+
+                <div class="confidence-section">
+                    <div class="confidence">
+                        Confidence Level:
+                        <div class="confidence-value">{{ confidence }}%</div>
+                    </div>
+                    <div class="confidence-bar">
+                        <div class="confidence-fill" style="width: {{ confidence }}%">
+                            {{ confidence }}%
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="buttons">
+            <a href="/" class="secondary-btn">← Try Another Image</a>
+        </div>
+    </div>
+</body>
+</html>

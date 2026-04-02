@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login & Signup - Deepfake Detection</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-pbFHMVb6Xmy1BP2N9e8jX6gtj8ng0yGxq0P9W9yn3kwsOTD4yR+q7dF1p5QC9iNpnR3+6abfvTKx0hViV7Bv4g==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif; }
+        body { background:#1a1a2e; display:flex; justify-content:center; align-items:center; min-height:100vh; padding:20px; color:#fff; }
+        .auth-wrapper { position:relative; width:100%; max-width:800px; height:520px; border:2px solid #00d4ff; box-shadow:0 0 25px #00d4ff; overflow:hidden; }
+        .auth-wrapper .credentials-panel { position:absolute; top:0; width:50%; height:100%; display:flex; justify-content:center; flex-direction:column; padding:40px; }
+        .credentials-panel h2 { font-size:32px; text-align:center; margin-bottom:20px; }
+        .field-wrapper { position:relative; width:100%; height:50px; margin-top:25px; }
+        .field-wrapper input { width:100%; height:100%; background:transparent; border:none; outline:none; font-size:16px; color:#fff; font-weight:600; border-bottom:2px solid #fff; padding-right:23px; transition:.5s; }
+        .field-wrapper input:focus, .field-wrapper input:valid { border-bottom-color:#00d4ff; }
+        .field-wrapper label { position:absolute; top:50%; left:0; transform:translateY(-50%); font-size:16px; color:#fff; pointer-events:none; transition:.5s; }
+        .field-wrapper input:focus + label, .field-wrapper input:valid + label { top:-5px; color:#00d4ff; }
+        .field-wrapper i { position:absolute; right:0; top:50%; transform:translateY(-50%); color:#fff; transition:.3s; }
+        .field-wrapper input:focus ~ i, .field-wrapper input:valid ~ i { color:#00d4ff; }
+        .submit-button { width:100%; height:45px; background:transparent; border:2px solid #00d4ff; border-radius:40px; color:#fff; cursor:pointer; font-weight:600; position:relative; overflow:hidden; z-index:1; }
+        .submit-button::before { content:''; position:absolute; top:-100%; left:0; width:100%; height:300%; background:linear-gradient(#1a1a2e,#00d4ff,#1a1a2e,#00d4ff); transition:.5s; z-index:-1; }
+        .submit-button:hover::before { top:0; }
+        .switch-link{ margin:20px 0; text-align:center; }
+        .switch-link a{ color:#00d4ff; text-decoration:none; font-weight:600; }
+        .switch-link a:hover{text-decoration:underline;}
+        .error-text{ margin-top:15px; background:#f8d7da; color:#e74c3c; padding:10px 12px; border-radius:6px; font-size:14px; text-align:center; }
+        .welcome-section { position:absolute; top:0; height:100%; width:50%; display:flex; justify-content:center; flex-direction:column; padding:60px; transition:.7s ease; text-align:center; }
+        .welcome-section h2 { font-size:36px; line-height:1.3; }
+        .background-shape, .secondary-shape { position:absolute; }
+        .background-shape { right:0; top:-5px; height:600px; width:850px; background:linear-gradient(45deg,#1a1a2e,#00d4ff); transform:rotate(10deg) skewY(40deg); transform-origin:bottom right; transition:1.5s ease; transition-delay:1.6s; }
+        .secondary-shape { left:250px; top:100%; width:850px; height:700px; background:#1a1a2e; border-top:3px solid #00d4ff; transition:1.5s ease; transition-delay:.5s; }
+        .auth-wrapper.toggled .background-shape { transform:rotate(0deg) skewY(0deg); transition-delay:.5s; }
+        .auth-wrapper.toggled .secondary-shape { transform:rotate(-11deg) skewY(-41deg); transition-delay:1.2s; }
+        .credentials-panel.signin { left:0; }
+        .credentials-panel.signup { right:0; }
+        .welcome-section.signin { right:0; text-align:right; padding:0 40px 60px 150px; }
+        .welcome-section.signup { left:0; text-align:left; padding:0 150px 60px 38px; pointer-events:none; }
+        .auth-wrapper.toggled .credentials-panel.signin { transform:translateX(-120%); opacity:0; }
+        .auth-wrapper.toggled .credentials-panel.signup { transform:translateX(0); opacity:1; }
+        .auth-wrapper.toggled .welcome-section.signin { transform:translateX(120%); opacity:0; }
+        .auth-wrapper.toggled .welcome-section.signup { transform:translateX(0); opacity:1; }
+        .auth-wrapper .credentials-panel, .auth-wrapper .welcome-section { transition:.7s ease; }
+        .auth-wrapper .credentials-panel.signup { transform:translateX(120%); opacity:0; }
+        .auth-wrapper .welcome-section.signin { transform:translateX(0); opacity:1; }
+        .auth-wrapper .welcome-section.signup { transform:translateX(-120%); opacity:0; }
+        .footer { margin-top:30px; text-align:center; font-size:14px; }
+        .footer a { color:#00d4ff; text-decoration:none; font-weight:600; }
+        .footer a:hover { color:#00b8d4; }
+        @media(max-width:768px){ .auth-wrapper{height:auto;min-height:500px;} .credentials-panel,.welcome-section{width:100%;position:relative;} .credentials-panel.signin,.credentials-panel.signup{padding:30px;left:0;right:0;}.credentials-panel.signup{display:none;}.auth-wrapper.toggled .credentials-panel.signup{display:flex;}.auth-wrapper.toggled .credentials-panel.signin{display:none;} .welcome-section{display:none;} }
+    </style>
+</head>
+<body>
+    <div class="auth-wrapper{% if mode == 'signup' %} toggled{% endif %}">
+        <div class="background-shape"></div>
+        <div class="secondary-shape"></div>
+
+        <div class="credentials-panel signin">
+            <h2>Login</h2>
+            {% if mode == 'login' and error %}
+            <div class="error-text">{{ error }}</div>
+            {% endif %}
+            <form action="/login" method="post" autocomplete="off">
+                <div class="field-wrapper">
+                    <input type="email" name="email" required autocomplete="username">
+                    <label>Email</label>
+                    <i class="fa-solid fa-envelope"></i>
+                </div>
+                <div class="field-wrapper">
+                    <input type="password" name="password" required autocomplete="current-password">
+                    <label>Password</label>
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <div class="field-wrapper">
+                    <button class="submit-button" type="submit">Login</button>
+                </div>
+                <div class="switch-link">
+                    <p>Don't have an account?<br><a href="#" class="register-trigger">Sign Up</a></p>
+                </div>
+            </form>
+        </div>
+
+        <div class="welcome-section signin">
+            <h2>WELCOME BACK!</h2>
+            <p>Log in to your account to analyze images and detect deepfakes.</p>
+        </div>
+
+        <div class="credentials-panel signup">
+            <h2>Register</h2>
+            {% if mode == 'signup' and error %}
+            <div class="error-text">{{ error }}</div>
+            {% endif %}
+            <form action="/signup" method="post" autocomplete="off">
+                <div class="field-wrapper">
+                    <input type="text" name="username" required autocomplete="name">
+                    <label>Username</label>
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <div class="field-wrapper">
+                    <input type="email" name="email" required autocomplete="email">
+                    <label>Email</label>
+                    <i class="fa-solid fa-envelope"></i>
+                </div>
+                <div class="field-wrapper">
+                    <input type="password" name="password" required autocomplete="new-password">
+                    <label>Password</label>
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <div class="field-wrapper">
+                    <input type="password" name="confirm_password" required autocomplete="new-password">
+                    <label>Confirm Password</label>
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <div class="field-wrapper">
+                    <button class="submit-button" type="submit">Register</button>
+                </div>
+                <div class="switch-link">
+                    <p>Already have an account?<br><a href="#" class="login-trigger">Sign In</a></p>
+                </div>
+            </form>
+        </div>
+
+        <div class="welcome-section signup">
+            <h2>WELCOME!</h2>
+            <p>Create a secure account to start using the deepfake detector.</p>
+        </div>
+    </div>
+
+    
+
+    <script>
+        const authWrapper = document.querySelector('.auth-wrapper');
+        const loginTrigger = document.querySelector('.login-trigger');
+        const registerTrigger = document.querySelector('.register-trigger');
+
+        registerTrigger.addEventListener('click', (e) => {
+            e.preventDefault();
+            authWrapper.classList.add('toggled');
+        });
+
+        loginTrigger.addEventListener('click', (e) => {
+            e.preventDefault();
+            authWrapper.classList.remove('toggled');
+        });
+    </script>
+</body>
+</html>
